@@ -4,15 +4,26 @@
 
 [![CI](https://github.com/pablosalme/t3-autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosalme/t3-autopilot/actions/workflows/ci.yml)
 
-Elige el modelo de IA adecuado para cada tarea que encarga tu agente, para que no tengas que elegirlo tú.
+t3-autopilot es un servidor MCP escrito en TypeScript que recomienda un proveedor, un modelo y un nivel de razonamiento para cada tarea delegada. Ordena los modelos disponibles según unas [reglas configurables](../policy/default.yaml).
 
 **Funciona con [T3 Code](https://github.com/pingdotgg/t3code), con [Orca](https://orca.dev) y con [herdr](https://herdr.dev).**
 
 ## Qué es
 
-En T3 Code, el agente con el que hablas puede encargar partes de un trabajo a agentes ayudantes, y cada ayudante puede funcionar con cualquiera de las suscripciones de IA que tengas conectadas: Claude, Codex, Cursor, Grok y otras. t3-autopilot es un pequeño complemento que le dice a tu agente qué modelo de los tuyos usar en cada una de esas tareas.
+El agente envía la tarea y la lista de modelos disponibles. El servidor devuelve una lista ordenada de candidatos y explica cada recomendación. El agente decide cuál utilizar.
 
-Piensa en quien reparte el trabajo en un taller: el encargo delicado va a la persona con más experiencia, barrer le toca al aprendiz y la revisión la hace alguien que no ha hecho la pieza. t3-autopilot hace eso mismo con tus modelos de IA:
+### ¿Qué ocurre si un proveedor agota su cuota?
+
+En esta [prueba sin conexión](../test/unavailable.test.ts) se evalúa dos veces la misma tarea de programación. Primero se recomienda Codex. Al simular que ha alcanzado su límite semanal y marcarlo como no disponible, Cursor pasa al primer puesto. El resultado explica por qué se ha descartado Codex y cuándo caduca la restricción.
+
+Puedes probarlo desde un clon del repositorio con Node.js 22 o superior. La prueba utiliza nombres de modelos ficticios y se ejecuta sin llamar a los proveedores.
+
+```sh
+npm ci
+npm test -- test/unavailable.test.ts -t "moves a marked provider"
+```
+
+### Cómo se aplican las reglas predeterminadas
 
 | Tú pides | Sugiere | Por qué |
 |---|---|---|

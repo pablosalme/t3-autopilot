@@ -4,15 +4,26 @@
 
 [![CI](https://github.com/pablosalme/t3-autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosalme/t3-autopilot/actions/workflows/ci.yml)
 
-Picks the right AI model for every task your agent hands off, so you don't have to.
+t3-autopilot is a TypeScript MCP server that recommends a provider, model and reasoning effort for a delegated task. It ranks the models available to the caller using a configurable [routing policy](https://github.com/pablosalme/t3-autopilot/blob/main/policy/default.yaml).
 
 **Works with [T3 Code](https://github.com/pingdotgg/t3code), [Orca](https://orca.dev) and [herdr](https://herdr.dev).**
 
 ## What it is
 
-In T3 Code, the agent you talk to can hand parts of a job to helper agents, and each helper can run on any of the AI subscriptions you have connected: Claude, Codex, Cursor, Grok and others. t3-autopilot is a small add-on that tells your agent which of your models to use for each of those tasks.
+The calling agent supplies the task and the available models. The server returns a ranked list of candidates with reasons. The caller decides which one to run.
 
-Think of the person who hands out the work in a workshop: the delicate job goes to the most experienced hand, sweeping up goes to the apprentice, and the inspection is done by someone who did not make the piece. t3-autopilot does that with your AI models:
+### What happens when a provider hits its quota?
+
+In this [offline test](https://github.com/pablosalme/t3-autopilot/blob/main/test/unavailable.test.ts), the same coding task runs through the recommendation function twice. First, Codex ranks highest. After a simulated weekly limit marks Codex unavailable, Cursor ranks first. The result explains why Codex dropped off the shortlist and when the mark expires.
+
+Try it from a clone with Node.js 22 or later. The test uses fictional model names and makes no requests to model providers.
+
+```sh
+npm ci
+npm test -- test/unavailable.test.ts -t "moves a marked provider"
+```
+
+### How the default policy handles common tasks
 
 | You ask for | It suggests | Why |
 |---|---|---|
